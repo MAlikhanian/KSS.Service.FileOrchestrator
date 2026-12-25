@@ -1,0 +1,45 @@
+dotnet build
+dotnet run
+
+# Step 1: Login to Docker registry
+docker login registry-hosted.example.com
+
+# Step 2: Build the Docker image
+docker build -t registry-hosted.example.com/kss-file-orchestrator-service:latest .
+
+# Alternative: Build and push in one command (if using buildx)
+docker buildx build --push -t registry-hosted.example.com/kss-file-orchestrator-service:latest .
+
+# Step 3: Push the image to registry
+docker push registry-hosted.example.com/kss-file-orchestrator-service:latest
+
+# Step 4: Create namespace (if it doesn't exist)
+kubectl create namespace kss-file-orchestrator-service
+
+# Step 5: Deploy/restart the application
+kubectl rollout restart deployment/kss-file-orchestrator-service -n kss-file-orchestrator-service
+
+# Remember: Deploying to groups is a PRO-licensed feature. See https://links.sonatype.com/product-nexus-repository
+
+kubectl get pods -n kss-file-orchestrator-service
+kubectl get secrets -n kss-file-orchestrator-service
+kubectl get pvc -n kss-file-orchestrator-service
+kubectl get configmaps -n kss-file-orchestrator-service
+kubectl get ingress -n kss-file-orchestrator-service
+kubectl get jobs -n kss-file-orchestrator-service
+kubectl get cronjobs -n kss-file-orchestrator-service
+kubectl get svc -n kss-file-orchestrator-service
+kubectl get certificate -n kss-file-orchestrator-service
+kubectl get sts -n kss-file-orchestrator-service
+kubectl get networkpolicy -n kss-file-orchestrator-service
+
+kubectl create secret docker-registry docker-secret \
+  --docker-server=registry-hosted.example.com \
+  --docker-username=YOUR_USERNAME \
+  --docker-password=YOUR_PASSWORD \
+  --namespace kss-file-orchestrator-service
+
+kubectl apply -f deployment.yaml -n kss-file-orchestrator-service
+
+kubectl delete networkpolicy kss-file-orchestrator-service-network-policy -n kss-file-orchestrator-service
+kubectl delete secrets docker-secret -n kss-file-orchestrator-service
